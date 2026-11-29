@@ -1,0 +1,18 @@
+# Bambi – konfiguracja bez sekretów. Token: DISCORD_TOKEN. Środowisko: ENV (prod | test).
+name: Bambi
+prefix: "@"
+activity: {type: listening, name: "BFF - bambi, Young Leosia, PG$, @atutowy"}
+cogs:
+  - bots.bambi.cogs.wers
+
+admins: [348542148679041024]
+permissions:
+  czatuj: {}
+
+environments:
+  prod:
+    guild_id: 1042518403916775574
+  test:
+    guild_id: 1003630143383801936
+    channels:
+      test: 1003630143383801939

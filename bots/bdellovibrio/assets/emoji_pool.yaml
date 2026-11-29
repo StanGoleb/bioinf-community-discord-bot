@@ -1,10 +1,13 @@
-available:
+# Pula emoji dla roczników: licencjat losuje ze zwierząt, magisterka z roślin.
+# Emoji może wrócić dopiero po `cohorts.emoji_gap_years` latach od poprzedniego użycia.
+animals:
   🐒: Monkeys
   🦍: Gorillas
   🦧: Orangutans
   🐕: Dogs
   🐩: Poodles
   🐺: Wolves
+  🦊: Foxes
   🦝: Raccoons
   🐈: Cats
   🦁: Lions
@@ -23,10 +26,12 @@ available:
   🐑: Ewes
   🐐: Goats
   🐪: Camels
+  🦙: Llamas
   🦒: Giraffes
   🐘: Elephants
   🦣: Mammoths
   🦏: Rhinoceroses
+  🦛: Hippopotamuses
   🐁: Mice
   🐀: Rats
   🐇: Rabbits
@@ -83,34 +88,19 @@ available:
   🦟: Mosquitoes
   🪰: Flies
   🦠: Microbes
+  🐹: Hamsters
+  🐢: Turtles
+  🐬: Dolphins
+  🪱: Worms
+plants:
+  💐: Bouquets
   🏵: Rosettes
   🌹: Roses
   🌺: Hibiscuses
   🌻: Sunflowers
   🌼: Blossoms
   🌷: Tulips
+  🌱: Seedlings
   🌵: Cacti
   🌿: Herbs
   ☘: Shamrocks
-  🐹: Hamsters
-  🐢: Turtles
-  🐬: Dolphins
-used:
-  🦛:
-    name: Hippopotamuses
-    role_id: 1315815001746833559
-  🌱:
-    name: Seedlings
-    role_id: 1315815004909342732
-  🦙:
-    name: Llamas
-    role_id: 1315815007874977862
-  💐:
-    name: Bouquets
-    role_id: 1315815010320257117
-  🦊:
-    name: Foxes
-    role_id: 1315815012912070728
-  🪱:
-    name: Worms
-    role_id: 1315815015223263353

@@ -1,0 +1,52 @@
+# kubectl apply -f deploy/k8s/bdellovibrio.yaml
+# Secret (only the token):
+#   kubectl -n discord-bots create secret generic bdellovibrio-secret --from-literal=DISCORD_TOKEN=...
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bdellovibrio-data
+  namespace: discord-bots
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bdellovibrio
+  namespace: discord-bots
+  annotations:
+    keel.sh/policy: force
+    keel.sh/matchTag: "true"
+    keel.sh/trigger: poll
+    keel.sh/pollSchedule: "@daily"
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # RWO volume + one gateway session per token
+  selector:
+    matchLabels: {app: bdellovibrio}
+  template:
+    metadata:
+      labels: {app: bdellovibrio}
+    spec:
+      imagePullSecrets: [{name: ghcr-secret}]
+      securityContext: {fsGroup: 1000}
+      containers:
+        - name: bdellovibrio
+          image: ghcr.io/stangoleb/bioinf-community-discord-bot-bdellovibrio:latest
+          imagePullPolicy: Always
+          env:
+            - {name: ENV, value: prod}
+          envFrom:
+            - secretRef: {name: bdellovibrio-secret}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: bdellovibrio-data}

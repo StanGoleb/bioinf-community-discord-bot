@@ -1,0 +1,125 @@
+# Bdellovibrio – konfiguracja bez sekretów. Token: zmienna DISCORD_TOKEN (.env lokalnie, Secret w k8s).
+# Środowisko wybiera zmienna ENV (prod | test, domyślnie test).
+name: Bdellovibrio
+prefix: "$"
+activity: {type: watching, name: "Imago Biologia 🦋"}
+members_intent: true
+cogs:
+  - bots.bdellovibrio.cogs.slowo
+  - bots.bdellovibrio.cogs.wyzwiska
+  - bots.bdellovibrio.cogs.fun
+  - bots.bdellovibrio.cogs.roczniki
+
+admins: [348542148679041024]
+
+cohorts:
+  rollover: {month: 9, day: 1}   # od tego dnia liczy się nowy rok akademicki
+  auto_rollover: true            # dopiero po pierwszym ręcznie zatwierdzonym planie
+  emoji_gap_years: 6
+
+roles:                           # role dostępowe: id albo nazwa (brakujące bot utworzy)
+  member: {name: member}
+  bibs: {name: BIBS}
+  absolwent: {name: absolwent}
+  student_uw: {name: student-UW}
+  opiekun: {name: opiekun-projektu}
+
+onboarding:
+  title: Kim jesteś?
+  extra_options:
+    - {emoji: "🏛️", title: Student UW (poza BIBS), description: "Studiujesz na UW, ale nie na BIBS", roles: [student_uw, member]}
+    - {emoji: "🔬", title: Opiekun / supervisor projektu, description: Prowadzisz lub wspierasz projekt koła, roles: [opiekun, member]}
+
+environments:
+  prod:
+    guild_id: 1042518403916775574          # BioinfUW Community
+    channels:                              # dla $czatuj
+      witamy: 1050431095268712508
+      brama: 1042518403916775577
+      todo: 1042548441194180640
+      dekrety: 1042519131670458430
+      glowny: 1042549919698931712
+      propozycje: 1055965856494010478
+      spam: 1043226081790017626
+    permissions:                           # brak wpisu = komenda dla wszystkich; admins mogą wszystko
+      czatuj: {}
+      nowe: {}
+      wyzwij: {roles: [1315057256542502934]}
+      nowe_wyzwisko: {users: [689863160789991473, 545714765901856769]}
+      usun_wyzwisko: {users: [689863160789991473, 545714765901856769]}
+      lista_wyzwisk: {users: [689863160789991473, 545714765901856769]}
+    roles:
+      member: {id: 1315057256542502934, name: member}
+    cohorts:
+      category_id: 1315302815773622272     # KANAŁY ROCZNIKOWE
+      log_channel_id: null                 # TODO: kanał logów zarządu
+      seed:                                # przejęcie istniejących ról (zmiana nazwy, ludzie zostają)
+        - {year: 2020, stage: Lic, emoji: "🦛", role_id: 1043229389602693191}
+        - {year: 2021, stage: Lic, emoji: "🦊", role_id: 1042546979944800256}
+        - {year: 2022, stage: Lic, emoji: "🦔", role_id: 1042546803725312020}
+        - {year: 2023, stage: Lic, emoji: "🦙", role_id: 1159600246700122212}
+        - {year: 2023, stage: Mgr, emoji: "🌱", role_id: 1306911731741753384}
+        - {year: 2024, stage: Lic, emoji: "🦈", role_id: 1306699903753261097}
+        - {year: 2024, stage: Mgr, emoji: "🌻", role_id: 1292086290493341779}
+        - {year: 2025, stage: Lic, emoji: "🦅", role_id: 1429027046117609482}
+        - {year: 2025, stage: Mgr, emoji: "🌹", role_id: 1429027271380963368}
+        - {year: 2026, stage: Lic, emoji: "🦠"}
+        - {year: 2026, stage: Mgr, emoji: "🌿"}
+    onboarding:
+      enabled: false                       # włączyć po przygotowaniu kanałów (support, kodeks, komnaty)
+      default_channels: []
+    channel_access:                        # jednorazowa migracja: role roczników -> role dostępowe
+      member:
+        - 1049773137895624735              # kategoria Koło (+ kanały w niej)
+        - 1042548441194180640              # to-do-list
+        - 1042518403916775577              # brama-do-imperium
+        - 1042519131670458430              # tablica-dekretow
+      bibs:
+        - 1045695054037123072              # kategoria Testy-materialy (+ kanały w niej)
+        - 1043226081790017626              # if-u-think-it-is-spam
+      student_uw:
+        - 1043226081790017626
+    welcome:
+      enabled: false
+      channel_id: 1042518403916775577
+
+  test:
+    guild_id: 1003630143383801936          # Serwer użytkownika LambiUltraSoft
+    channels:
+      test: 1003630143383801939
+    permissions:
+      czatuj: {}
+      nowe: {}
+    roles:
+      member: {id: 1575198017928044616, name: member}
+      bibs: {id: 1575256399498449056, name: BIBS}
+      student_uw: {id: 1575204928387817602, name: student-UW}
+      opiekun: {id: 1575204934066905304, name: opiekun-projektu}
+    cohorts:
+      category_id: 1315796981729329244
+      log_channel_id: 1003630143383801939
+      seed:
+        - {year: 2022, stage: Lic, emoji: "🦔", role_id: 1315815001746833559}
+        - {year: 2023, stage: Lic, emoji: "🦙", role_id: 1315815007874977862}
+        - {year: 2023, stage: Mgr, emoji: "🌱", role_id: 1315815010320257117}
+        - {year: 2024, stage: Lic, emoji: "🦈", role_id: 1468966800883585046}
+        - {year: 2024, stage: Mgr, emoji: "🌻", role_id: 1315815015223263353}
+        - {year: 2025, stage: Lic, emoji: "🦅", role_id: 1467247241654960327}
+        - {year: 2025, stage: Mgr, emoji: "🌹", role_id: 1467247244150575257}
+        - {year: 2026, stage: Lic, emoji: "🦠", role_id: 1575256390933676223}
+        - {year: 2026, stage: Mgr, emoji: "🌿", role_id: 1575256395425648710}
+    onboarding:
+      enabled: true
+      default_channels: [1575198036328587344, 1315106266921828352, 1575198045132427316,
+                         1575198040900501584, 1575198053529551009, 1575198057556086924]
+      extra_options:
+        - {emoji: "🏛️", title: Student UW (poza BIBS), description: "Studiujesz na UW, ale nie na BIBS", roles: [student_uw, member]}
+        - {emoji: "🔬", title: Opiekun / supervisor projektu, description: Prowadzisz lub wspierasz projekt koła, roles: [opiekun, member]}
+        - {emoji: "👋", title: Gość / inne, description: "Napisz na #support, jeśli potrzebujesz dostępu", channels: [1575198045132427316]}
+    channel_access:
+      member: [1575256407974875339]
+      bibs: [1575256416770588702, 1575256412165111991]
+      student_uw: [1575256412165111991]
+    welcome:
+      enabled: true
+      channel_id: 1575198040900501584

@@ -1,0 +1,52 @@
+# kubectl apply -f deploy/k8s/wanda.yaml
+# Secret (only the token):
+#   kubectl -n discord-bots create secret generic wanda-secret --from-literal=DISCORD_TOKEN=...
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wanda-data
+  namespace: discord-bots
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wanda
+  namespace: discord-bots
+  annotations:
+    keel.sh/policy: force
+    keel.sh/matchTag: "true"
+    keel.sh/trigger: poll
+    keel.sh/pollSchedule: "@daily"
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # RWO volume + one gateway session per token
+  selector:
+    matchLabels: {app: wanda}
+  template:
+    metadata:
+      labels: {app: wanda}
+    spec:
+      imagePullSecrets: [{name: ghcr-secret}]
+      securityContext: {fsGroup: 1000}
+      containers:
+        - name: wanda
+          image: ghcr.io/stangoleb/bioinf-community-discord-bot-wanda:latest
+          imagePullPolicy: Always
+          env:
+            - {name: ENV, value: prod}
+          envFrom:
+            - secretRef: {name: wanda-secret}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: wanda-data}

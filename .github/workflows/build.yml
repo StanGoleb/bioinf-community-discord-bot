@@ -1,35 +1,59 @@
-name: Build and Push Bots
+name: Test and build bots
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - 'bots/**'
-      - 'main_cogs.py'
-      - 'helper_files/**'
-      - 'requirements.txt'
-      - '.github/workflows/build.yml'
+    branches: [main]
+  pull_request:
 
 jobs:
-  build-and-push:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+
+  changes:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      bots: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          # shared code rebuilds every bot
+          filters: |
+            bdellovibrio: [bots/bdellovibrio/**, common/**, requirements.txt, Dockerfile]
+            bambi: [bots/bambi/**, common/**, requirements.txt, Dockerfile]
+            szymon: [bots/szymon/**, common/**, requirements.txt, Dockerfile]
+            wanda: [bots/wanda/**, common/**, requirements.txt, Dockerfile]
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.bots != '[]' && needs.changes.outputs.bots != ''
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        bot:
-          - bambi
+        bot: ${{ fromJson(needs.changes.outputs.bots) }}
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v3
-
-      - name: Set lowercase owner name
-        id: vars
-        run: echo "owner_lc=${GITHUB_REPOSITORY_OWNER,,}" >> $GITHUB_OUTPUT
-
-      - name: Log in to GHCR
-        run: echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u "${{ steps.vars.outputs.owner_lc }}" --password-stdin
-
-      - name: Build and Push image
-        run: |
-          IMAGE_NAME=ghcr.io/${{ steps.vars.outputs.owner_lc }}/bioinf-community-discord-bot-${{ matrix.bot }}:latest
-          docker build -t $IMAGE_NAME -f bots/${{ matrix.bot }}/Dockerfile .
-          docker push $IMAGE_NAME
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_PAT }}   # same secret as before; packages were created with it
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: BOT=${{ matrix.bot }}
+          push: true
+          # Keel in the cluster polls :latest daily and rolls the deployment out
+          tags: |
+            ghcr.io/stangoleb/bioinf-community-discord-bot-${{ matrix.bot }}:latest
+            ghcr.io/stangoleb/bioinf-community-discord-bot-${{ matrix.bot }}:${{ github.sha }}

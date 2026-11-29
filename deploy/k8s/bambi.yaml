@@ -1,0 +1,34 @@
+# kubectl apply -f deploy/k8s/bambi.yaml
+# Secret: bambi-secret with DISCORD_TOKEN (old keys BOT_PREFIX/BOT_NAME/... are no longer read).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bambi
+  namespace: discord-bots
+  annotations:
+    keel.sh/policy: force
+    keel.sh/matchTag: "true"
+    keel.sh/trigger: poll
+    keel.sh/pollSchedule: "@daily"
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: bambi}
+  template:
+    metadata:
+      labels: {app: bambi}
+    spec:
+      imagePullSecrets: [{name: ghcr-secret}]
+      containers:
+        - name: bambi
+          image: ghcr.io/stangoleb/bioinf-community-discord-bot-bambi:latest
+          imagePullPolicy: Always
+          env:
+            - {name: ENV, value: prod}
+            - {name: DATA_DIR, value: /tmp/data}
+          envFrom:
+            - secretRef: {name: bambi-secret}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}

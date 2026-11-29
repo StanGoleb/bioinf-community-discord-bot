@@ -5,16 +5,12 @@ default:
 stable:
   Gamer:
     emoji: 🎮
-    id: 1055454221899661344
+    role_id: 1055454221899661344
+  Guest:
+    emoji: 
+    role_id:  
 
 yearly:
-  2020:
-    Lic:
-      emoji:
-      id:
-    Mgr:
-      emoji:
-      id:
   2022:
     Lic:
       emoji: 🦛
@@ -34,12 +30,21 @@ yearly:
       role_id: 1315815010320257117
       channel_id: 1315815011951841432
   2024:
-    Lic:
-      emoji: 🦊
-      role_id: 1315815012912070728
-      channel_id: 1315815014275350660
     Mgr:
       emoji: 🪱
       role_id: 1315815015223263353
       channel_id: 1315815016267518065
 
+    Lic:
+      emoji: 🦈
+      role_id: 1468966800883585046
+      channel_id: 1468966802574016811
+  2025:
+    Lic:
+      emoji: 🦅
+      role_id: 1467247241654960327
+      channel_id: 1467247243089285240
+    Mgr:
+      emoji: 🌹
+      role_id: 1467247244150575257
+      channel_id: 1467247245626966291

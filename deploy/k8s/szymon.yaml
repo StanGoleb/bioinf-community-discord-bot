@@ -1,0 +1,35 @@
+# kubectl apply -f deploy/k8s/szymon.yaml
+# Secret (only the token):
+#   kubectl -n discord-bots create secret generic szymon-secret --from-literal=DISCORD_TOKEN=...
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: szymon
+  namespace: discord-bots
+  annotations:
+    keel.sh/policy: force
+    keel.sh/matchTag: "true"
+    keel.sh/trigger: poll
+    keel.sh/pollSchedule: "@daily"
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: szymon}
+  template:
+    metadata:
+      labels: {app: szymon}
+    spec:
+      imagePullSecrets: [{name: ghcr-secret}]
+      containers:
+        - name: szymon
+          image: ghcr.io/stangoleb/bioinf-community-discord-bot-szymon:latest
+          imagePullPolicy: Always
+          env:
+            - {name: ENV, value: prod}
+            - {name: DATA_DIR, value: /tmp/data}
+          envFrom:
+            - secretRef: {name: szymon-secret}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
