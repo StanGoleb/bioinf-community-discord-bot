@@ -36,9 +36,11 @@ jobs:
 
   build:
     needs: changes
+    permissions: {contents: read, packages: write}
     if: needs.changes.outputs.bots != '[]' && needs.changes.outputs.bots != ''
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false   # one bot failing does not cancel the others
       matrix:
         bot: ${{ fromJson(needs.changes.outputs.bots) }}
     steps:
@@ -46,8 +48,8 @@ jobs:
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_PAT }}   # same secret as before; packages were created with it
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # needs the package linked to this repo with Actions write access
       - uses: docker/build-push-action@v6
         with:
           context: .

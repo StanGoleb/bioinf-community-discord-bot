@@ -2,6 +2,7 @@
 FROM python:3.12-slim
 
 ARG BOT
+LABEL org.opencontainers.image.source=https://github.com/StanGoleb/bioinf-community-discord-bot
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 BOT=${BOT} DATA_DIR=/data
 
 WORKDIR /app
