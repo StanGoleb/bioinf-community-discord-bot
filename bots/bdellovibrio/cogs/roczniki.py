@@ -280,17 +280,21 @@ class Roczniki(commands.Cog):
 
         config `channel_access: {role key: [channel or category ids]}`. The new overwrite copies
         the union of the removed cohort overwrites, so the access level stays the same.
+        A listed channel always gets the role. A channel that is only inside a listed category
+        gets it only if it had cohort overwrites: private project channels there stay closed.
         """
         guild = self.guild
         cohort_role_ids = self.cohort_role_ids()
-        targets = {}
+        targets, listed = {}, set()
         for key, ids in (self.bot.config.get("channel_access") or {}).items():
             for cid in ids:
                 ch = guild.get_channel(cid)
                 if not ch:
                     continue
+                listed.add(ch)
                 for x in [ch, *getattr(ch, "channels", [])]:
-                    targets.setdefault(x, []).append(key)
+                    if key not in targets.setdefault(x, []):
+                        targets[x].append(key)
 
         member = self.access_role("member")
         holders = {m for rid in cohort_role_ids if guild.get_role(rid) for m in guild.get_role(rid).members}
@@ -305,7 +309,9 @@ class Roczniki(commands.Cog):
                 # hidden channels come obfuscated (no name, no overwrites): editing them blind would wipe access
                 actions.append(Action(f"⚠️ Pomiń kanał {ch.id}: bot go nie widzi albo nie może zmieniać uprawnień", _noop))
                 continue
-            removed ={t: o for t, o in ch.overwrites.items() if isinstance(t, discord.Role) and t.id in cohort_role_ids}
+            removed = {t: o for t, o in ch.overwrites.items() if isinstance(t, discord.Role) and t.id in cohort_role_ids}
+            if not removed and ch not in listed:
+                continue
             allow = discord.Permissions.none()
             for o in removed.values():
                 allow |= o.pair()[0]
