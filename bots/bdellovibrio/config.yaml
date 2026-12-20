@@ -57,7 +57,7 @@ environments:
       retire_channels: [1054699160181415966, 1159631149002403902]   # 2k20-only, rocznik-2k23-only (puste; bot usuwa tylko puste)
       seed:                                # przejęcie istniejących ról (zmiana nazwy, ludzie zostają)
         - {year: 2020, stage: Lic, emoji: "🦛", role_id: 1043229389602693191}
-        - {year: 2021, stage: Lic, emoji: "🦊", role_id: 1042546979944800256, channel_id: 1042549505427517450}   # bez-zoltodziobów
+        - {year: 2021, stage: Lic, emoji: "🦊", role_id: 1042546979944800256, channel_id: 1042549505427517450, keep_name: true}   # bez-zoltodziobów, nazwa zostaje
         - {year: 2022, stage: Lic, emoji: "🦔", role_id: 1042546803725312020, channel_id: 1054697460917862450}   # druciaki-only
         - {year: 2023, stage: Lic, emoji: "🦙", role_id: 1159600246700122212}
         - {year: 2023, stage: Mgr, emoji: "🌱", role_id: 1306911731741753384}

@@ -128,6 +128,7 @@ class Roczniki(commands.Cog):
         # adopt existing roles listed in config.seed, then make every role name canonical
         planned = dict(known)
         seed_channels = {(s["year"], s["stage"]): s["channel_id"] for s in self.cfg.get("seed") or [] if s.get("channel_id")}
+        keep_names = {(s["year"], s["stage"]) for s in self.cfg.get("seed") or [] if s.get("keep_name")}
         for seed in self.cfg.get("seed") or []:
             year, stage, emoji = seed["year"], seed["stage"], seed["emoji"]
             if (year, stage) in known:
@@ -159,9 +160,9 @@ class Roczniki(commands.Cog):
             channel = guild.get_channel(co["channel_id"] or 0)
             old = guild.get_channel(seed_channels.get((year, stage)) or 0)
             if old and old != channel:
-                canon = c.channel_name(co["emoji"], year, stage)
-                actions.append(Action(f"Przejmij kanał **#{old.name}** jako **#{canon}** (kategoria, nazwa, uprawnienia; "
-                                      "wiadomości zostają)",
+                canon = old.name if (year, stage) in keep_names else c.channel_name(co["emoji"], year, stage)
+                what = "kategoria, uprawnienia" if canon == old.name else "kategoria, nazwa, uprawnienia"
+                actions.append(Action(f"Przejmij kanał **#{old.name}** jako **#{canon}** ({what}; wiadomości zostają)",
                                       lambda ch=old, y=year, s=stage, n=canon: self.adopt_channel(ch, y, s, n)))
                 if channel:
                     actions.append(self.delete_empty_action(channel))
@@ -170,7 +171,7 @@ class Roczniki(commands.Cog):
                 actions.append(Action(f"Utwórz prywatny kanał **#{c.channel_name(co['emoji'], year, stage)}**",
                                       lambda y=year, s=stage: self.create_cohort_channel(y, s)))
             elif channel and role and channel.overwrites != self.cohort_overwrites(role):
-                actions.append(Action(f"Ustaw uprawnienia **#{channel.name}**: tylko rocznik i bot",
+                actions.append(Action(f"Ustaw uprawnienia **#{channel.name}**: tylko rocznik i boty",
                                       lambda ch=channel, r=role: ch.edit(overwrites=self.cohort_overwrites(r),
                                                                          reason="roczniki: dostęp do kanału rocznika")))
 
