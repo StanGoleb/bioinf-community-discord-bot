@@ -68,7 +68,7 @@ environments:
         - {year: 2026, stage: Lic, emoji: "🦠"}
         - {year: 2026, stage: Mgr, emoji: "🌿"}
     onboarding:                            # wymaga Community; kanały domyślne muszą być widoczne dla @everyone
-      enabled: false                       # włączyć po Community i otwarciu bramy dla @everyone
+      enabled: true                        # wymaga Community; kanały domyślne widoczne dla @everyone
       default_channels: [1050431095268712508, 1042518403916775577]   # witamy (też kanał zasad), brama-do-imperium
       extra_options:
         - {emoji: "🏛️", title: Student UW (poza BIBS), description: "Studiujesz na UW, ale nie na BIBS", roles: [student_uw, member]}
