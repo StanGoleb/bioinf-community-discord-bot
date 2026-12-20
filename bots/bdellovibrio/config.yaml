@@ -73,7 +73,7 @@ environments:
       extra_options:
         - {emoji: "🏛️", title: Student UW (poza BIBS), description: "Studiujesz na UW, ale nie na BIBS", roles: [student_uw, member]}
         - {emoji: "🔬", title: Opiekun / supervisor projektu, description: Prowadzisz lub wspierasz projekt koła, roles: [opiekun, member]}
-        - {emoji: "👋", title: Gość / inne, description: "Napisz na #witamy, jeśli potrzebujesz dostępu", channels: [1050431095268712508]}
+        - {emoji: "👋", title: Gość / inne, description: "Napisz na #brama-do-imperium, jeśli potrzebujesz dostępu", channels: [1042518403916775577]}
     channel_access:                        # jednorazowa migracja: role roczników -> role dostępowe
       member:
         - 1049773137895624735              # kategoria Koło (+ kanały z overwrite'ami roczników)
