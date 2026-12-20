@@ -65,9 +65,13 @@ environments:
         - {year: 2025, stage: Mgr, emoji: "🌹", role_id: 1429027271380963368}
         - {year: 2026, stage: Lic, emoji: "🦠"}
         - {year: 2026, stage: Mgr, emoji: "🌿"}
-    onboarding:
-      enabled: false                       # włączyć po przygotowaniu kanałów (support, kodeks, komnaty)
-      default_channels: []
+    onboarding:                            # wymaga Community; kanały domyślne muszą być widoczne dla @everyone
+      enabled: true
+      default_channels: [1050431095268712508, 1042518403916775577]   # witamy (też kanał zasad), brama-do-imperium
+      extra_options:
+        - {emoji: "🏛️", title: Student UW (poza BIBS), description: "Studiujesz na UW, ale nie na BIBS", roles: [student_uw, member]}
+        - {emoji: "🔬", title: Opiekun / supervisor projektu, description: Prowadzisz lub wspierasz projekt koła, roles: [opiekun, member]}
+        - {emoji: "👋", title: Gość / inne, description: "Napisz na #witamy, jeśli potrzebujesz dostępu", channels: [1050431095268712508]}
     channel_access:                        # jednorazowa migracja: role roczników -> role dostępowe
       member:
         - 1049773137895624735              # kategoria Koło (+ kanały z overwrite'ami roczników)
