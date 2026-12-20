@@ -53,10 +53,12 @@ environments:
     cohorts:
       category_id: 1315302815773622272     # KANAŁY ROCZNIKOWE
       log_channel_id: null                 # TODO: kanał logów zarządu
+      bot_roles: [1053300231082610724, 1187502693795758134, 1187527710638084169]   # Wanda, Szymon, Bambi: widzą kanały roczników
+      retire_channels: [1054699160181415966, 1159631149002403902]   # 2k20-only, rocznik-2k23-only (puste; bot usuwa tylko puste)
       seed:                                # przejęcie istniejących ról (zmiana nazwy, ludzie zostają)
         - {year: 2020, stage: Lic, emoji: "🦛", role_id: 1043229389602693191}
-        - {year: 2021, stage: Lic, emoji: "🦊", role_id: 1042546979944800256}
-        - {year: 2022, stage: Lic, emoji: "🦔", role_id: 1042546803725312020}
+        - {year: 2021, stage: Lic, emoji: "🦊", role_id: 1042546979944800256, channel_id: 1042549505427517450}   # bez-zoltodziobów
+        - {year: 2022, stage: Lic, emoji: "🦔", role_id: 1042546803725312020, channel_id: 1054697460917862450}   # druciaki-only
         - {year: 2023, stage: Lic, emoji: "🦙", role_id: 1159600246700122212}
         - {year: 2023, stage: Mgr, emoji: "🌱", role_id: 1306911731741753384}
         - {year: 2024, stage: Lic, emoji: "🦈", role_id: 1306699903753261097}
@@ -66,7 +68,7 @@ environments:
         - {year: 2026, stage: Lic, emoji: "🦠"}
         - {year: 2026, stage: Mgr, emoji: "🌿"}
     onboarding:                            # wymaga Community; kanały domyślne muszą być widoczne dla @everyone
-      enabled: true
+      enabled: false                       # włączyć po Community i otwarciu bramy dla @everyone
       default_channels: [1050431095268712508, 1042518403916775577]   # witamy (też kanał zasad), brama-do-imperium
       extra_options:
         - {emoji: "🏛️", title: Student UW (poza BIBS), description: "Studiujesz na UW, ale nie na BIBS", roles: [student_uw, member]}

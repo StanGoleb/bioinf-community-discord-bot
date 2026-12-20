@@ -127,6 +127,7 @@ class Roczniki(commands.Cog):
 
         # adopt existing roles listed in config.seed, then make every role name canonical
         planned = dict(known)
+        seed_channels = {(s["year"], s["stage"]): s["channel_id"] for s in self.cfg.get("seed") or [] if s.get("channel_id")}
         for seed in self.cfg.get("seed") or []:
             year, stage, emoji = seed["year"], seed["stage"], seed["emoji"]
             if (year, stage) in known:
@@ -156,6 +157,15 @@ class Roczniki(commands.Cog):
                 actions.append(Action(f"Zmień nazwę **{role.name}** → **{name}**",
                                       lambda r=role, n=name: r.edit(name=n, reason="roczniki: nazwa kanoniczna")))
             channel = guild.get_channel(co["channel_id"] or 0)
+            old = guild.get_channel(seed_channels.get((year, stage)) or 0)
+            if old and old != channel:
+                canon = c.channel_name(co["emoji"], year, stage)
+                actions.append(Action(f"Przejmij kanał **#{old.name}** jako **#{canon}** (kategoria, nazwa, uprawnienia; "
+                                      "wiadomości zostają)",
+                                      lambda ch=old, y=year, s=stage, n=canon: self.adopt_channel(ch, y, s, n)))
+                if channel:
+                    actions.append(self.delete_empty_action(channel))
+                continue
             if self.cfg.get("category_id") and not channel:
                 actions.append(Action(f"Utwórz prywatny kanał **#{c.channel_name(co['emoji'], year, stage)}**",
                                       lambda y=year, s=stage: self.create_cohort_channel(y, s)))
@@ -163,6 +173,10 @@ class Roczniki(commands.Cog):
                 actions.append(Action(f"Ustaw uprawnienia **#{channel.name}**: tylko rocznik i bot",
                                       lambda ch=channel, r=role: ch.edit(overwrites=self.cohort_overwrites(r),
                                                                          reason="roczniki: dostęp do kanału rocznika")))
+
+        for cid in self.cfg.get("retire_channels") or []:
+            if ch := guild.get_channel(cid):
+                actions.append(self.delete_empty_action(ch))
 
         actions += self.member_actions(planned, acad)
 
@@ -202,7 +216,28 @@ class Roczniki(commands.Cog):
         """Only the cohort and the bot see a cohort channel; admins without that role don't."""
         me = self.guild.me
         bot = discord.PermissionOverwrite.from_pair(BOT_PERMS & me.guild_permissions, discord.Permissions.none())
-        return {self.guild.default_role: discord.PermissionOverwrite(view_channel=False), me: bot, role: CHANNEL_RW}
+        overwrites = {self.guild.default_role: discord.PermissionOverwrite(view_channel=False), me: bot, role: CHANNEL_RW}
+        for rid in self.cfg.get("bot_roles") or []:  # other bots of the server
+            if bot_role := self.guild.get_role(rid):
+                overwrites[bot_role] = CHANNEL_RW
+        return overwrites
+
+    async def adopt_channel(self, channel, year, stage, name):
+        co = self.cohorts()[(year, stage)]
+        role = self.guild.get_role(co["role_id"])
+        await channel.edit(name=name, category=self.guild.get_channel(self.cfg["category_id"]),
+                           overwrites=self.cohort_overwrites(role), reason="roczniki: przejęcie kanału rocznika")
+        self.save_cohort(year, stage, co["emoji"], co["role_id"], channel.id)
+
+    def delete_empty_action(self, channel):
+        note = "" if channel.last_message_id is None else " ⚠️ ma wiadomości, bot go nie usunie"
+        return Action(f"Usuń pusty kanał **#{channel.name}** ({channel.category}){note}",
+                      lambda ch=channel: self.delete_if_empty(ch))
+
+    async def delete_if_empty(self, channel):
+        async for _ in channel.history(limit=1):
+            raise RuntimeError("kanał ma wiadomości, zostawiam")
+        await channel.delete(reason="roczniki: pusty kanał zastąpiony kanałem rocznika")
 
     async def create_cohort_channel(self, year, stage):
         co = self.cohorts()[(year, stage)]
