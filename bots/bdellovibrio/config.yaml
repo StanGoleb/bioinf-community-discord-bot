@@ -59,7 +59,8 @@ environments:
       member: {id: 1315057256542502934, name: member}
     board:
       role: {id: 1062326808990715914, name: Zarząd}    # dawniej wierchuszka🌻
-      channel_id: 1042546092732076062      # 👑sala-tronowa
+      veteran_role: {id: 1584505505202569276, name: weteran zarządu}
+      channel_id: 1584505508277125120      # 👑sala-tronowa kadencji 2027 (stara: archiwum/👑sala-tronowa-2023-2025)
       archive_category_id: 1232291901210890240   # archiwum (ukryta)
     cohorts:
       category_id: 1315302815773622272     # KANAŁY ROCZNIKOWE
