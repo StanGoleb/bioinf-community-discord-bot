@@ -7,11 +7,13 @@ place. Like roczniki, every change is a plan shown first and run only after "Wyk
 """
 
 import logging
+import re
 from datetime import date
 
 import discord
 from discord.ext import commands
 
+from bots.bdellovibrio import cohorts as c
 from bots.bdellovibrio.cogs.roczniki import CHANNEL_RW, Action, _clip, _noop, send_plan
 from common.checks import admin_only
 
@@ -32,7 +34,13 @@ def prezes_position(member_roles, prezes, top):
 
 
 def archive_name(base, today):
-    return f"{base}-do-{today:%Y-%m}"
+    """Old board channels already carry their term year; older ones get the handover date."""
+    return base if re.search(r"-\d{4}$", base) else f"{base}-do-{today:%Y-%m}"
+
+
+def term_name(base, today):
+    """Board channel of the term: the year the academic year ends (handover in Dec 2026 -> 2027)."""
+    return f"{base}-{c.academic_year(today) + 1}"
 
 
 def archive_overwrites(overwrites, board_role, old_board):
@@ -114,7 +122,8 @@ class Zarzad(commands.Cog):
     async def create_channel(self):
         role = await self.ensure_role("role")
         ow = {self.guild.default_role: HIDDEN, self.guild.me: CHANNEL_RW, role: CHANNEL_RW}
-        ch = await self.guild.create_text_channel(self.cfg["channel_name"], overwrites=ow, reason="zarząd: kanał zarządu")
+        name = term_name(self.cfg["channel_name"], date.today())
+        ch = await self.guild.create_text_channel(name, overwrites=ow, reason="zarząd: kanał zarządu")
         self.db.set_setting("board_channel_id", ch.id)
 
     async def create_archive(self):
@@ -130,10 +139,12 @@ class Zarzad(commands.Cog):
         channel = self.channel()
         if channel and old_board and leaving:
             name = archive_name(channel.name, today or date.today())
+            fresh = term_name(self.cfg["channel_name"], today or date.today())
             who = ", ".join(m.display_name for m in sorted(old_board, key=lambda m: m.display_name.lower()))
+            warn = " ⚠️ ta sama nazwa co stary kanał" if fresh == name else ""
             actions.append(Action(f"Przenieś **#{channel.name}** do archiwum jako **#{name}**; piszą i czytają tam dalej "
-                                  f"tylko: {who}. Na jego miejscu nowy pusty **#{channel.name}** dla nowego zarządu",
-                                  lambda ch=channel, n=name, ob=old_board: self.rotate_channel(ch, n, ob)))
+                                  f"tylko: {who}. Na jego miejscu nowy pusty **#{fresh}** dla nowego zarządu{warn}",
+                                  lambda ch=channel, n=name, f=fresh, ob=old_board: self.rotate_channel(ch, n, f, ob)))
         for m in leaving:
             actions.append(Action(f"**{m.display_name}**: zabierz {role.name if role else 'zarząd'}, "
                                   f"nadaj {vet.name if vet else self.cfg['veteran_role']['name']}",
@@ -144,12 +155,12 @@ class Zarzad(commands.Cog):
             actions += self.prezes_plan(new_board[0])
         return actions
 
-    async def rotate_channel(self, channel, name, old_board):
+    async def rotate_channel(self, channel, name, fresh_name, old_board):
         role, archive = await self.ensure_role("role"), self.archive()
         if not archive:
             await self.create_archive()
             archive = self.archive()
-        fresh = await channel.clone(reason="zarząd: nowa kadencja")
+        fresh = await channel.clone(name=fresh_name, reason="zarząd: nowa kadencja")
         await fresh.edit(position=channel.position)
         self.db.set_setting("board_channel_id", fresh.id)
         await channel.edit(name=name, category=archive, overwrites=archive_overwrites(channel.overwrites, role, old_board),

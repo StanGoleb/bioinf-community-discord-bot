@@ -44,8 +44,6 @@ environments:
     channels:                              # dla $czatuj
       witamy: 1050431095268712508
       brama: 1042518403916775577
-      todo: 1042548441194180640
-      dekrety: 1042519131670458430
       glowny: 1042549919698931712
       propozycje: 1055965856494010478
       spam: 1043226081790017626
