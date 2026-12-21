@@ -28,6 +28,7 @@ roles:                           # role dostępowe: id albo nazwa (brakujące bo
 board:                           # $zarzad: rola zarządu, weterani, sala tronowa z archiwum kadencji
   role: {name: Zarząd}
   veteran_role: {name: weteran zarządu}
+  prezes_role: {name: Prezes, color: 0xFFD700}   # złoty, jedyny taki na serwerze; jedna osoba, zmiana co kadencję
   channel_name: "👑sala-tronowa"
   archive_name: archiwum
 

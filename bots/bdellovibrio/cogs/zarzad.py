@@ -12,7 +12,7 @@ from datetime import date
 import discord
 from discord.ext import commands
 
-from bots.bdellovibrio.cogs.roczniki import CHANNEL_RW, Action, _clip, send_plan
+from bots.bdellovibrio.cogs.roczniki import CHANNEL_RW, Action, _clip, _noop, send_plan
 from common.checks import admin_only
 
 log = logging.getLogger("zarzad")
@@ -23,6 +23,12 @@ def board_diff(old, new):
     """Members leaving and joining the board, as sorted lists."""
     key = lambda m: m.display_name.lower()  # noqa: E731
     return sorted(set(old) - set(new), key=key), sorted(set(new) - set(old), key=key)
+
+
+def prezes_position(member_roles, prezes, top):
+    """Just above the member's highest other role, so the Prezes colour shows; never at or above the bot's top role."""
+    others = [r.position for r in member_roles if r != prezes]
+    return min(max(others, default=0) + 1, top - 1)
 
 
 def archive_name(base, today):
@@ -61,10 +67,11 @@ class Zarzad(commands.Cog):
 
     async def ensure_role(self, key):
         spec, role = self.cfg[key], self.role(key)
+        look = {"colour": discord.Colour(spec["color"]), "hoist": True} if spec.get("color") else {}
         if not role:
-            role = await self.guild.create_role(name=spec["name"], reason="zarząd: brakująca rola")
-        elif role.name != spec["name"]:
-            await role.edit(name=spec["name"], reason="zarząd: nazwa roli")
+            role = await self.guild.create_role(name=spec["name"], reason="zarząd: brakująca rola", **look)
+        elif role.name != spec["name"] or (look and (role.colour != look["colour"] or not role.hoist)):
+            await role.edit(name=spec["name"], reason="zarząd: nazwa roli", **look)
         return role
 
     async def log(self, text):
@@ -161,7 +168,7 @@ class Zarzad(commands.Cog):
     @commands.guild_only()
     async def zarzad(self, ctx):
         lines = []
-        for key, label in (("role", "Zarząd"), ("veteran_role", "Weterani")):
+        for key, label in (("prezes_role", "Prezes"), ("role", "Zarząd"), ("veteran_role", "Weterani")):
             role = self.role(key)
             names = ", ".join(sorted(m.display_name for m in role.members)) if role else "⚠️ brak roli"
             lines.append(f"**{label}** ({role.mention if role else self.cfg[key]['name']}): {names or '–'}")
@@ -195,6 +202,40 @@ class Zarzad(commands.Cog):
             Action(f"**{m.display_name}**: nadaj {name}",
                    lambda m=m: self.add_veteran(m)) for m in todo]
         await send_plan(self, ctx, actions, "weterani zarządu")
+
+    @zarzad.command(name="prezes", help="zarzad prezes @osoba – przekaż rolę Prezesa (jedna osoba), z przyciskiem Wykonaj")
+    @admin_only()
+    @commands.guild_only()
+    async def prezes(self, ctx, member: discord.Member):
+        await send_plan(self, ctx, self.prezes_plan(member), "prezes")
+
+    def prezes_plan(self, member):
+        spec, role = self.cfg["prezes_role"], self.role("prezes_role")
+        actions = []
+        if not role:
+            actions.append(Action(f"Utwórz rolę **{spec['name']}** (kolor #{spec['color']:06x}, osobno na liście)",
+                                  lambda: self.ensure_role("prezes_role")))
+        clash = [r.name for r in self.guild.roles if r.colour.value == spec["color"] and r != role]
+        if clash:
+            actions.append(Action(f"⚠️ Kolor #{spec['color']:06x} ma już: {', '.join(clash)}", _noop))
+        for m in (role.members if role else []):
+            if m != member:
+                actions.append(Action(f"**{m.display_name}**: zabierz {spec['name']}",
+                                      lambda m=m: self.drop_prezes(m)))
+        if not role or role not in member.roles:
+            actions.append(Action(f"**{member.display_name}**: nadaj {spec['name']} (rola nad jego najwyższą rolą, "
+                                  "żeby było widać kolor)", lambda: self.give_prezes(member)))
+        return actions
+
+    async def drop_prezes(self, member):
+        await member.remove_roles(await self.ensure_role("prezes_role"), reason="zarząd: koniec kadencji prezesa")
+
+    async def give_prezes(self, member):
+        role = await self.ensure_role("prezes_role")
+        await member.add_roles(role, reason="zarząd: prezes")
+        pos = prezes_position(member.roles, role, self.guild.me.top_role.position)
+        if role.position != pos:
+            await role.edit(position=pos, reason="zarząd: kolor prezesa widoczny")
 
     async def add_veteran(self, member):
         await member.add_roles(await self.ensure_role("veteran_role"), reason="zarząd: weteran")
