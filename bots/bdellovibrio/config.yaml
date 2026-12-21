@@ -9,6 +9,7 @@ cogs:
   - bots.bdellovibrio.cogs.wyzwiska
   - bots.bdellovibrio.cogs.fun
   - bots.bdellovibrio.cogs.roczniki
+  - bots.bdellovibrio.cogs.zarzad
 
 admins: [348542148679041024]
 
@@ -23,6 +24,12 @@ roles:                           # role dostępowe: id albo nazwa (brakujące bo
   absolwent: {name: absolwent}
   student_uw: {name: student-UW}
   opiekun: {name: opiekun-projektu}
+
+board:                           # $zarzad: rola zarządu, weterani, sala tronowa z archiwum kadencji
+  role: {name: Zarząd}
+  veteran_role: {name: weteran zarządu}
+  channel_name: "👑sala-tronowa"
+  archive_name: archiwum
 
 onboarding:
   title: Kim jesteś?
@@ -50,6 +57,10 @@ environments:
       lista_wyzwisk: {users: [689863160789991473, 545714765901856769]}
     roles:
       member: {id: 1315057256542502934, name: member}
+    board:
+      role: {id: 1062326808990715914, name: Zarząd}    # dawniej wierchuszka🌻
+      channel_id: 1042546092732076062      # 👑sala-tronowa
+      archive_category_id: 1232291901210890240   # archiwum (ukryta)
     cohorts:
       category_id: 1315302815773622272     # KANAŁY ROCZNIKOWE
       log_channel_id: null                 # TODO: kanał logów zarządu

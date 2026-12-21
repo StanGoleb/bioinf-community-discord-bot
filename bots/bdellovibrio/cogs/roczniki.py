@@ -432,14 +432,19 @@ class Roczniki(commands.Cog):
         await self.send_plan(ctx, self.channel_plan(), "migracja kanałów")
 
     async def send_plan(self, ctx, actions, title):
-        real = [a for a in actions if a.run is not _noop]
-        text = "\n".join(f"{i}. {a.text}" for i, a in enumerate(actions, 1)) or "Nic do zrobienia."
-        view = PlanView(self, ctx.author.id, real, title) if real else None
-        header = f"**{title}** – {len(real)} kroków. Nic się nie dzieje, dopóki nie klikniesz Wykonaj."
-        if len(text) > 1800:
-            await ctx.send(header, file=discord.File(io.BytesIO(text.encode()), filename="plan.txt"), view=view)
-        else:
-            await ctx.send(f"{header}\n{text}", view=view, allowed_mentions=discord.AllowedMentions.none())
+        await send_plan(self, ctx, actions, title)
+
+
+async def send_plan(cog, ctx, actions, title):
+    """Show a plan with Wykonaj/Anuluj buttons; `cog.execute(actions)` runs it."""
+    real = [a for a in actions if a.run is not _noop]
+    text = "\n".join(f"{i}. {a.text}" for i, a in enumerate(actions, 1)) or "Nic do zrobienia."
+    view = PlanView(cog, ctx.author.id, real, title) if real else None
+    header = f"**{title}** – {len(real)} kroków. Nic się nie dzieje, dopóki nie klikniesz Wykonaj."
+    if len(text) > 1800:
+        await ctx.send(header, file=discord.File(io.BytesIO(text.encode()), filename="plan.txt"), view=view)
+    else:
+        await ctx.send(f"{header}\n{text}", view=view, allowed_mentions=discord.AllowedMentions.none())
 
 
 async def _noop():
