@@ -223,7 +223,7 @@ class Zarzad(commands.Cog):
                 actions.append(Action(f"**{m.display_name}**: zabierz {spec['name']}",
                                       lambda m=m: self.drop_prezes(m)))
         if not role or role not in member.roles:
-            actions.append(Action(f"**{member.display_name}**: nadaj {spec['name']} (rola nad jego najwyższą rolą, "
+            actions.append(Action(f"**{member.display_name}**: nadaj {spec['name']} (rola nad najwyższą rolą tej osoby, "
                                   "żeby było widać kolor)", lambda: self.give_prezes(member)))
         return actions
 
