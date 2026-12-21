@@ -1,6 +1,6 @@
 """Zarząd: rola zarządu, weterani zarządu i sala tronowa z archiwum kadencji.
 
-`$zarzad zmiana @a @b ...` hands the board over: people leaving get the veteran role, the
+`$zarzad zmiana @prezes @b ...` hands the board over (the first person becomes Prezes): people leaving get the veteran role, the
 current board channel moves to the archive category (its board keeps reading and writing
 there, the new board does not see it) and a fresh channel with the same settings takes its
 place. Like roczniki, every change is a plan shown first and run only after "Wykonaj".
@@ -140,6 +140,8 @@ class Zarzad(commands.Cog):
                                   lambda m=m: self.leave(m)))
         for m in joining:
             actions.append(Action(f"**{m.display_name}**: nadaj {self.cfg['role']['name']}", lambda m=m: self.join(m)))
+        if new_board:
+            actions += self.prezes_plan(new_board[0])
         return actions
 
     async def rotate_channel(self, channel, name, old_board):
@@ -182,12 +184,12 @@ class Zarzad(commands.Cog):
     async def plan(self, ctx):
         await send_plan(self, ctx, self.setup_actions(), "zarząd: ustawienia")
 
-    @zarzad.command(name="zmiana", help="zarzad zmiana @osoba ... – nowy skład zarządu (cały), z przyciskiem Wykonaj")
+    @zarzad.command(name="zmiana", help="zarzad zmiana @prezes @osoba ... – cały nowy skład, pierwszy to prezes")
     @admin_only()
     @commands.guild_only()
     async def zmiana(self, ctx, members: commands.Greedy[discord.Member]):
         if not members:
-            await ctx.send("Podaj cały nowy skład: `$zarzad zmiana @osoba @osoba ...`")
+            await ctx.send("Podaj cały nowy skład, prezes pierwszy: `$zarzad zmiana @prezes @osoba ...`")
             return
         await send_plan(self, ctx, self.change_plan(members), "zmiana zarządu")
 
@@ -202,12 +204,6 @@ class Zarzad(commands.Cog):
             Action(f"**{m.display_name}**: nadaj {name}",
                    lambda m=m: self.add_veteran(m)) for m in todo]
         await send_plan(self, ctx, actions, "weterani zarządu")
-
-    @zarzad.command(name="prezes", help="zarzad prezes @osoba – przekaż rolę Prezesa (jedna osoba), z przyciskiem Wykonaj")
-    @admin_only()
-    @commands.guild_only()
-    async def prezes(self, ctx, member: discord.Member):
-        await send_plan(self, ctx, self.prezes_plan(member), "prezes")
 
     def prezes_plan(self, member):
         spec, role = self.cfg["prezes_role"], self.role("prezes_role")
