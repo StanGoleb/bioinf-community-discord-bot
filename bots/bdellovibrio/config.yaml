@@ -88,9 +88,7 @@ environments:
     channel_access:                        # jednorazowa migracja: role roczników -> role dostępowe
       member:
         - 1049773137895624735              # kategoria Koło (+ kanały z overwrite'ami roczników)
-        - 1042548441194180640              # to-do-list
         - 1042518403916775577              # brama-do-imperium
-        - 1042519131670458430              # tablica-dekretow
       bibs:
         - 1045695054037123072              # kategoria Testy-materialy (+ kanały z overwrite'ami roczników)
         - 1336336202479042652              # ewolucjonizm (był prywatny, ma być otwarty)
