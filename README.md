@@ -5,7 +5,7 @@
 | **bdellovibrio** | `$` | roczniki (role, kanały, absolwenci, Onboarding, zmiana roku 1.09), słowo na dzień, wyzwiska (`$zglos_wyzwisko`, zatwierdza admin bota) |
 | **bambi** | `@` | losowe wersy, `@quiz [n]` (zgadnij piosenkę po n wersach), `@ranking` |
 | **szymon** | `&` | „Aha.” na spamie co ~33. wiadomość |
-| **wanda** | `%` | losowy płyn, lista płynów zarządzana komendami |
+| **wanda** | `%` | `%plyny` (ukryte w `help`), pytania z materiałów |
 | **myxococcus** | `!` | gry: status serwera Minecraft w nazwach kanałów, `!gracze`, czat Discord ↔ gra (przez API Crafty) |
 
 `legacy/` – poprzednie wersje botów, do usunięcia po migracji.
