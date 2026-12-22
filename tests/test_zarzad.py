@@ -1,7 +1,8 @@
 from datetime import date
 
 from bots.bdellovibrio.cogs.roczniki import CHANNEL_RW
-from bots.bdellovibrio.cogs.zarzad import archive_name, archive_overwrites, board_diff, place_above, term_name
+from bots.bdellovibrio.cogs.zarzad import archive_name, archive_overwrites, board_diff, term_name
+from bots.bdellovibrio.roles import place_above
 
 
 class M:

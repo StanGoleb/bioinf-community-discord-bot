@@ -58,3 +58,8 @@ def test_parse_day():
     assert parse_day("8.12.2022", today) == date(2022, 12, 8)
     assert parse_day("31.02", today) is None
     assert parse_day("jutro", today) is None
+
+
+def test_pick_color_skips_used():
+    assert c.pick_color([1, 2, 3], {1, 3}) == 2
+    assert c.pick_color([1, 2], {1, 2}) is None

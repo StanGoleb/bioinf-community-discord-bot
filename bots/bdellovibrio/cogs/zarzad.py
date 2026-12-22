@@ -15,6 +15,7 @@ from discord.ext import commands
 
 from bots.bdellovibrio import cohorts as c
 from bots.bdellovibrio.cogs.roczniki import CHANNEL_RW, Action, _clip, _noop, send_plan
+from bots.bdellovibrio.roles import fresh_roles, move_above
 from common.checks import admin_only
 
 log = logging.getLogger("zarzad")
@@ -25,13 +26,6 @@ def board_diff(old, new):
     """Members leaving and joining the board, as sorted lists."""
     key = lambda m: m.display_name.lower()  # noqa: E731
     return sorted(set(old) - set(new), key=key), sorted(set(new) - set(old), key=key)
-
-
-def place_above(order, role_id, anchor_id):
-    """Role ids from lowest to highest, with role_id moved to just above anchor_id."""
-    new = [i for i in order if i != role_id]
-    new.insert(new.index(anchor_id) + 1, role_id)
-    return new
 
 
 def archive_name(base, today):
@@ -247,18 +241,13 @@ class Zarzad(commands.Cog):
         await self.raise_above_roles_of(member, role)
 
     async def raise_above_roles_of(self, member, role):
-        """Put the role just above the member's other roles, so its colour shows. Uses fresh positions: right after
-        create_role the cached ones are stale, and Role.edit(position=...) then silently drops the role."""
-        fresh = sorted(r for r in await self.guild.fetch_roles() if not r.is_default())
+        """Put the role just above the member's other roles, so its colour shows (at most just below the bot)."""
+        fresh = await fresh_roles(self.guild)
         top = next(r for r in fresh if r.id == self.guild.me.top_role.id)
         held = {r.id for r in member.roles}
         below = [r for r in fresh if r < top and r != role]
         anchor = below[-1] if any(r.id in held and r > top for r in fresh) else max(r for r in below if r.id in held)
-        order = place_above([r.id for r in fresh], role.id, anchor.id)
-        now = {r.id: r for r in fresh}
-        moved = {now[i]: pos for pos, i in enumerate(order, 1) if now[i].position != pos}
-        if moved:
-            await self.guild.edit_role_positions(moved, reason="zarząd: kolor prezesa widoczny")
+        await move_above(self.guild, role.id, anchor.id, "zarząd: kolor prezesa widoczny")
 
     async def add_veteran(self, member):
         await member.add_roles(await self.ensure_role("veteran_role"), reason="zarząd: weteran")

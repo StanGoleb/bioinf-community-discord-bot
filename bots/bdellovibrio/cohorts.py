@@ -60,3 +60,8 @@ def pick_emoji(pool, stage, year, used, gap, rng=random):
         return rng.choice(free)
     last_use = {e: max(abs(year - y) for y, e2 in same_stage if e2 == e) for e in candidates}
     return max(candidates, key=lambda e: last_use[e])
+
+
+def pick_color(palette, used):
+    """First palette colour no role has yet; None when all are taken (the role then stays as it is)."""
+    return next((x for x in palette if x not in used), None)

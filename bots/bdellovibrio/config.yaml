@@ -17,6 +17,7 @@ cohorts:
   rollover: {month: 9, day: 1}   # od tego dnia liczy się nowy rok akademicki
   auto_rollover: true            # dopiero po pierwszym ręcznie zatwierdzonym planie
   emoji_gap_years: 6
+  colors: [0xFF7EB6, 0xA2D729, 0x00BCD4, 0xB08968, 0xC5A3FF, 0xFF6F61, 0x5BC8AF, 0xD96CFF]   # kolejne wolne dla nowych roczników
 
 roles:                           # role dostępowe: id albo nazwa (brakujące bot utworzy)
   member: {name: member}
@@ -89,6 +90,7 @@ environments:
       member:
         - 1049773137895624735              # kategoria Koło (+ kanały z overwrite'ami roczników)
         - 1042518403916775577              # brama-do-imperium
+        - 1043226081790017626              # if-u-think-it-is-spam
       bibs:
         - 1045695054037123072              # kategoria Testy-materialy (+ kanały z overwrite'ami roczników)
         - 1336336202479042652              # ewolucjonizm (był prywatny, ma być otwarty)

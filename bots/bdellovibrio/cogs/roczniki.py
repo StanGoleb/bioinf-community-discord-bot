@@ -16,6 +16,7 @@ from discord.ext import commands, tasks
 from discord.http import Route
 
 from bots.bdellovibrio import cohorts as c
+from bots.bdellovibrio.roles import fresh_roles, move_above
 from common.checks import admin_only, is_admin
 from common.config import read_yaml
 
@@ -175,6 +176,10 @@ class Roczniki(commands.Cog):
                                       lambda ch=channel, r=role: ch.edit(overwrites=self.cohort_overwrites(r),
                                                                          reason="roczniki: dostęp do kanału rocznika")))
 
+        if todo := self.style_todo(planned, acad):
+            actions.append(Action(f"Ułóż role roczników na liście (aktywne osobno, kolor, pozycja): {', '.join(todo)}",
+                                  self.style_cohorts))
+
         for cid in self.cfg.get("retire_channels") or []:
             if ch := guild.get_channel(cid):
                 actions.append(self.delete_empty_action(ch))
@@ -207,6 +212,39 @@ class Roczniki(commands.Cog):
                 actions.append(Action(f"Nadaj **{key}** {len(missing)} osobom: {names}",
                                       lambda k=key, ms=missing: self.add_role_to(k, ms)))
         return actions
+
+    def style_todo(self, planned, acad):
+        """Names of cohorts whose role is missing or looks wrong: active ones are shown separately, all have a colour
+        and sit above `member`, whose colour would win otherwise."""
+        member, todo = self.access_role("member"), []
+        for (year, stage), co in sorted(planned.items()):
+            role = self.guild.get_role(co["role_id"] or 0)
+            if (not role or role.hoist != c.is_active(year, stage, acad) or not role.colour.value
+                    or (member and role < member)):
+                todo.append(c.role_name(co["emoji"], year, stage))
+        return todo
+
+    async def style_cohorts(self):
+        acad, cohorts = self.acad(), sorted(self.cohorts().items())
+        fresh = {r.id: r for r in await fresh_roles(self.guild)}
+        used = {r.colour.value for r in fresh.values()}
+        for (year, stage), co in cohorts:
+            role, change = fresh.get(co["role_id"]), {}
+            if not role:
+                continue
+            if role.hoist != c.is_active(year, stage, acad):
+                change["hoist"] = not role.hoist
+            if not role.colour.value and (color := c.pick_color(self.cfg.get("colors") or [], used)):
+                change["colour"] = discord.Colour(color)
+                used.add(color)
+            if change:
+                await role.edit(reason="roczniki: wygląd na liście", **change)
+        ids = [co["role_id"] for _, co in cohorts if co["role_id"] in fresh]
+        for rid in ids:  # oldest first, so the newest cohort ends up highest
+            now = {r.id: r for r in await fresh_roles(self.guild)}
+            if (member := self.access_role("member")) and now[rid] < now[member.id]:
+                anchor = max((now[i] for i in ids if i != rid), default=now[member.id])
+                await move_above(self.guild, rid, max(anchor, now[member.id]).id, "roczniki: kolejność na liście")
 
     async def create_cohort_role(self, co, name):
         role = await self.guild.create_role(name=name, reason="roczniki: nowy rocznik")
