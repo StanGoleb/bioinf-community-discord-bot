@@ -33,6 +33,7 @@ jobs:
             bambi: [bots/bambi/**, common/**, requirements.txt, Dockerfile]
             szymon: [bots/szymon/**, common/**, requirements.txt, Dockerfile]
             wanda: [bots/wanda/**, common/**, requirements.txt, Dockerfile]
+            myxococcus: [bots/myxococcus/**, common/**, requirements.txt, Dockerfile]
 
   build:
     needs: changes

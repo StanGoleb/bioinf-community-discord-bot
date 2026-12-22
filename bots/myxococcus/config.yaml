@@ -1,0 +1,35 @@
+# Myxococcus xanthus – bot od gier; konfiguracja bez sekretów. Środowisko: ENV (prod | test).
+# Sekrety: DISCORD_TOKEN, CRAFTY_TOKEN (klucz API z panelu Crafty, uprawnienia: Commands, Terminal).
+name: Myxococcus xanthus
+prefix: "!"
+activity: {type: playing, name: "Minecraft"}
+cogs:
+  - bots.myxococcus.cogs.minecraft
+
+admins: [348542148679041024]
+permissions:
+  czatuj: {}           # tylko admini
+
+minecraft:
+  crafty_url: https://crafty.minecraft.svc.cluster.local:8443    # tylko wewnątrz klastra
+  server_id: 1f8615c9-db8d-4ed3-a200-5794ea17a509               # MIMUW X WZUW SMP
+  rename_every: 330    # s; Discord ogranicza zmiany nazw kanałów (zgłaszane ok. 2 na 10 min)
+  names:
+    status: "status: {status}"
+    players: "📈gracze-online: {online}/{max}"
+
+environments:
+  prod:
+    guild_id: 1042518403916775574
+    channels:
+      mc: 1188240114053300354
+    minecraft:
+      status_channel: 1188239985837617192
+      players_channel: 1188240048144011295
+      chat_channel: 1188240114053300354
+  test:
+    guild_id: 1003630143383801936
+    channels:
+      test: 1003630143383801939
+    minecraft:
+      chat_channel: 1003630143383801939

@@ -1,0 +1,35 @@
+# kubectl apply -f deploy/k8s/myxococcus.yaml
+# Secret (Discord token and Crafty API key):
+#   kubectl -n discord-bots create secret generic myxococcus-secret --from-env-file=bots/myxococcus/.env
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myxococcus
+  namespace: discord-bots
+  annotations:
+    keel.sh/policy: force
+    keel.sh/matchTag: "true"
+    keel.sh/trigger: poll
+    keel.sh/pollSchedule: "@daily"
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: myxococcus}
+  template:
+    metadata:
+      labels: {app: myxococcus}
+    spec:
+      imagePullSecrets: [{name: ghcr-secret}]
+      containers:
+        - name: myxococcus
+          image: ghcr.io/stangoleb/bioinf-community-discord-bot-myxococcus:latest
+          imagePullPolicy: Always
+          env:
+            - {name: ENV, value: prod}
+            - {name: DATA_DIR, value: /tmp/data}
+          envFrom:
+            - secretRef: {name: myxococcus-secret}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
