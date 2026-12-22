@@ -1,6 +1,7 @@
 """Crafty Controller API client plus pure helpers for its log and stats formats."""
 
 import ast
+import asyncio
 import html
 import json
 import re
@@ -10,6 +11,13 @@ import aiohttp
 
 # anchored to the server's own prefix, so a player cannot fake a line by typing one in chat
 CHAT_LINE = re.compile(r"^\[[\d:]+\] \[Server thread/INFO\]: (?:\[Not Secure\] )?<([^<>\s]{1,40})> (.+)$")
+
+
+SERVER_SAYS = re.compile(r"^\[[\d:]+\] \[Server thread/INFO\]: (The time is (\d+)|Test passed|Test failed)")
+# read-only questions, checked on 1.21.11; the wiki says 26.3 renames `condition` to `type`
+SKY_COMMANDS = ("time query daytime",
+                'execute if predicate {condition:"minecraft:weather_check",raining:true}',
+                'execute if predicate {condition:"minecraft:weather_check",thundering:true}')
 
 
 class CraftyError(Exception):
@@ -51,6 +59,17 @@ class Crafty:
     async def command(self, line):
         assert "\n" not in line and "\r" not in line, "one console command per call"
         await self.request("POST", "stdin", data=line.encode())
+
+    async def sky(self, tries=5, pause=1):
+        """(daytime 0-23999, raining, thundering), or None when the server did not answer."""
+        before = await self.log()
+        for command in SKY_COMMANDS:
+            await self.command(command)
+        for _ in range(tries):
+            await asyncio.sleep(pause)
+            if answer := parse_sky(new_lines(before, await self.log())):
+                return answer
+        return None
 
 
 class Freshness:
@@ -99,6 +118,18 @@ def parse_chat(line):
     """(player, text) for a chat line, otherwise None."""
     match = CHAT_LINE.match(line.strip())
     return match.groups() if match else None
+
+
+def parse_sky(lines):
+    """Answers to SKY_COMMANDS, which the server prints in the order asked."""
+    found = [m for line in lines if (m := SERVER_SAYS.match(line.strip()))]
+    if len(found) != 3 or not found[0][2]:
+        return None
+    return int(found[0][2]), found[1][1] == "Test passed", found[2][1] == "Test passed"
+
+
+def sky_icons(daytime, raining, thundering):
+    return ("🌛" if 13000 <= daytime < 23000 else "🌞") + " " + ("⛈️" if thundering else "☔" if raining else "🌈")
 
 
 def tellraw(author, text, limit=256):

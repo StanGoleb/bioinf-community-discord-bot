@@ -17,6 +17,7 @@ minecraft:
   names:
     status: "status: {status}"
     players: "📈gracze-online: {online}/{max}"
+    category: "BIBS-MINECRAFT {sky}"    # pora dnia i pogoda, np. 🌞 🌈 / 🌛 ⛈️; bez ikon, gdy serwer stoi
 
 environments:
   prod:
@@ -24,6 +25,7 @@ environments:
     channels:
       mc: 1188240114053300354
     minecraft:
+      category: 1188239841142521938
       status_channel: 1188239985837617192
       players_channel: 1188240048144011295
       chat_channel: 1188240114053300354

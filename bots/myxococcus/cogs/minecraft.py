@@ -19,6 +19,8 @@ class Minecraft(commands.Cog):
         self.crafty = crafty or c.Crafty(self.cfg["crafty_url"], self.cfg["server_id"], os.getenv("CRAFTY_TOKEN"))
         self.fresh = c.Freshness()
         self.state = None        # {"online": bool, "count", "max", "players"}; None = not known yet
+        self.sky = None          # icons for the category name
+        self.sky_asked = None    # when; None = not since the server started
         self.renamed = {}        # channel id -> time of the last rename
         self.log_lines = None    # None = first poll, skip history
         self.failing = set()
@@ -62,11 +64,35 @@ class Minecraft(commands.Cog):
 
     def wanted_names(self):
         s, names = self.state, self.cfg["names"]
-        return {self.cfg.get("status_channel"): names["status"].format(status="Online ⚡" if s["online"] else "Offline ❄"),
-                self.cfg.get("players_channel"): names["players"].format(online=s["count"], max=s["max"])}
+        wanted = {self.cfg.get("status_channel"): names["status"].format(status="Online ⚡" if s["online"] else "Offline ❄"),
+                  self.cfg.get("players_channel"): names["players"].format(online=s["count"], max=s["max"])}
+        if self.cfg.get("category") and (self.sky or not s["online"]):
+            wanted[self.cfg["category"]] = names["category"].format(sky=self.sky or "").strip()
+        return wanted
+
+    async def update_sky(self):
+        """Ask for time and weather once after a start, then only while somebody plays: each question lands in the log."""
+        if not self.state["online"]:
+            self.sky = self.sky_asked = None
+            return
+        now = time.monotonic()
+        if self.sky_asked is not None and (not self.state["count"] or now - self.sky_asked < self.cfg["rename_every"]):
+            return
+        try:
+            answer = await self.crafty.sky()
+        except c.CraftyError as e:
+            self.report("sky", e)
+            return
+        if answer:    # no answer = still starting, ask again on the next pass
+            self.report("sky")
+            self.sky_asked, self.sky = now, c.sky_icons(*answer)
 
     @tasks.loop(seconds=20)
     async def rename_channels(self):
+        if not self.state:
+            return
+        if self.cfg.get("category"):
+            await self.update_sky()
         if not self.state:
             return
         for channel_id, name in self.wanted_names().items():

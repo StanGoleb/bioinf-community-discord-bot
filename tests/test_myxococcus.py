@@ -52,6 +52,47 @@ def test_freshness():
     assert f.online({"running": False, "created": "3"}) is False
 
 
+def test_parse_sky():
+    p = "[17:34:11] [Server thread/INFO]: "
+    clear = [p + "The time is 1326", p + "<A> Test passed", p + "Test failed", p + "Test failed"]
+    assert c.parse_sky(clear) == (1326, False, False)
+    assert c.parse_sky([p + "The time is 18000", p + "Test passed", p + "Test passed"]) == (18000, True, True)
+    assert c.parse_sky([p + "The time is 1", p + "Test passed"]) is None
+    assert c.sky_icons(1326, False, False) == "🌞 🌈" and c.sky_icons(18000, True, True) == "🌛 ⛈️"
+    assert c.sky_icons(12999, True, False) == "🌞 ☔" and c.sky_icons(23000, False, False) == "🌞 🌈"
+
+
+def test_sky_in_category(cfg):
+    async def run():
+        asked = []
+
+        async def sky():
+            asked.append(1)
+            return None if len(asked) == 1 else (18000, True, False)
+
+        cat = Channel(9, "stara")
+        cfg.update(category=9)
+        cfg["names"]["category"] = "MC {sky}"
+        cog = Minecraft(NS(config=NS(section=lambda k: cfg), get_channel={9: cat}.get), NS(sky=sky))
+        cog.state = {"online": True, "count": 0, "max": 20, "players": []}
+        await cog.rename_channels.coro(cog)
+        assert cat.name == "stara"                       # server still starting
+        await cog.rename_channels.coro(cog)
+        assert cat.name == "MC 🌛 ☔"
+        cog.sky_asked -= 999
+        await cog.rename_channels.coro(cog)
+        assert len(asked) == 2                           # nobody plays: no questions
+        cog.state["count"] = 1
+        await cog.rename_channels.coro(cog)
+        assert len(asked) == 3
+        cog.state["online"] = False
+        cog.renamed.clear()
+        await cog.rename_channels.coro(cog)
+        assert cat.name == "MC" and cog.sky_asked is None
+
+    asyncio.run(run())
+
+
 class Channel:
     def __init__(self, id, name="x"):
         self.id, self.name, self.sent, self.edits = id, name, [], 0
