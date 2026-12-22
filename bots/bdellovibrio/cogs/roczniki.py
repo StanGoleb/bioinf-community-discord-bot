@@ -234,7 +234,8 @@ class Roczniki(commands.Cog):
                 continue
             if role.hoist != c.is_active(year, stage, acad):
                 change["hoist"] = not role.hoist
-            if not role.colour.value and (color := c.pick_color(self.cfg.get("colors") or [], used)):
+            if not role.colour.value:
+                color = c.pick_color(self.cfg.get("colors") or [], used)
                 change["colour"] = discord.Colour(color)
                 used.add(color)
             if change:

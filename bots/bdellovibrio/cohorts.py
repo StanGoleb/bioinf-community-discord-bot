@@ -5,6 +5,8 @@ starts on the rollover date (1 September), so on 2026-11-25 the academic year is
 and the active cohorts are Lic 2024-2026 and Mgr 2025-2026.
 """
 
+import colorsys
+import itertools
 import random
 from datetime import date
 
@@ -63,5 +65,7 @@ def pick_emoji(pool, stage, year, used, gap, rng=random):
 
 
 def pick_color(palette, used):
-    """First palette colour no role has yet; None when all are taken (the role then stays as it is)."""
-    return next((x for x in palette if x not in used), None)
+    """First palette colour no role has yet; when all are taken, a new one from hues spread by the golden ratio."""
+    spare = (int("".join(f"{round(x * 255):02x}" for x in colorsys.hsv_to_rgb(i * 0.618 % 1, 0.55, 0.95)), 16)
+             for i in itertools.count())
+    return next(x for x in itertools.chain(palette, spare) if x not in used)

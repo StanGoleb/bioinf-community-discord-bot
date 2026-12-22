@@ -62,4 +62,5 @@ def test_parse_day():
 
 def test_pick_color_skips_used():
     assert c.pick_color([1, 2, 3], {1, 3}) == 2
-    assert c.pick_color([1, 2], {1, 2}) is None
+    extra = c.pick_color([1, 2], {1, 2})
+    assert 0 < extra <= 0xFFFFFF and c.pick_color([1, 2], {1, 2, extra}) not in {1, 2, extra}
