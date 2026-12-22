@@ -6,6 +6,7 @@
 | **bambi** | `@` | losowe wersy |
 | **szymon** | `&` | „Aha.” na spamie co ~33. wiadomość |
 | **wanda** | `%` | losowy płyn, lista płynów zarządzana komendami |
+| **myxococcus** | `!` | gry: status serwera Minecraft w nazwach kanałów, `!gracze`, czat Discord ↔ gra (przez API Crafty) |
 
 `legacy/` – poprzednie wersje botów, do usunięcia po migracji.
 
