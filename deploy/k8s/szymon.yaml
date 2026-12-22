@@ -1,6 +1,18 @@
 # kubectl apply -f deploy/k8s/szymon.yaml
 # Secret (only the token):
 #   kubectl -n discord-bots create secret generic szymon-secret --from-literal=DISCORD_TOKEN=...
+apiVersion: v1
+kind: PersistentVolumeClaim   # course materials, question limits
+metadata:
+  name: szymon-data
+  namespace: discord-bots
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,15 +33,20 @@ spec:
       labels: {app: szymon}
     spec:
       imagePullSecrets: [{name: ghcr-secret}]
+      securityContext: {fsGroup: 1000}
       containers:
         - name: szymon
           image: ghcr.io/stangoleb/bioinf-community-discord-bot-szymon:latest
           imagePullPolicy: Always
           env:
             - {name: ENV, value: prod}
-            - {name: DATA_DIR, value: /tmp/data}
           envFrom:
             - secretRef: {name: szymon-secret}
+          volumeMounts:
+            - {name: data, mountPath: /data}
           resources:
             requests: {cpu: 10m, memory: 64Mi}
             limits: {memory: 256Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: szymon-data}

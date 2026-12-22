@@ -55,6 +55,7 @@ environments:
       spam: 1043226081790017626
     permissions:                           # brak wpisu = komenda dla wszystkich; admins mogą wszystko
       czatuj: {}
+      zgloszenia: {}
       nowe: {}
       wyzwij: {roles: [1315057256542502934]}
       nowe_wyzwisko: {users: [689863160789991473, 545714765901856769]}
@@ -112,6 +113,7 @@ environments:
       test: 1003630143383801939
     permissions:
       czatuj: {}
+      zgloszenia: {}
       nowe: {}
     roles:
       member: {id: 1575198017928044616, name: member}

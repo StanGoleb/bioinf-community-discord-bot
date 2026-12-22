@@ -12,6 +12,13 @@ permissions:
 aha:
   chance: 33                               # odpowiada średnio na co 33. wiadomość
 
+materialy:                                 # pytania o materiały z zajęć; pliki tylko na wolumenie (repo jest publiczne)
+  model: claude-haiku-5-5
+  daily_per_user: 10
+  daily_total: 150
+  max_chars: 200000
+  not_found: "Aha. 😕 Nie ma tego w materiałach."
+
 environments:
   prod:
     guild_id: 1042518403916775574
@@ -21,6 +28,7 @@ environments:
     aha:
       channels: [1043226081790017626]      # spam
   test:
+    cogs: [bots.szymon.cogs.aha, common.cogs.materialy]   # prod dopiero, gdy będą materiały i klucz
     guild_id: 1003630143383801936
     channels:
       test: 1003630143383801939

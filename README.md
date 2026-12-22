@@ -2,8 +2,8 @@
 
 | Bot | Prefiks | Co robi |
 |---|---|---|
-| **bdellovibrio** | `$` | roczniki (role, kanały, absolwenci, Onboarding, zmiana roku 1.09), słowo na dzień, wyzwiska |
-| **bambi** | `@` | losowe wersy |
+| **bdellovibrio** | `$` | roczniki (role, kanały, absolwenci, Onboarding, zmiana roku 1.09), słowo na dzień, wyzwiska (`$zglos_wyzwisko`, zatwierdza admin bota) |
+| **bambi** | `@` | losowe wersy, `@quiz [n]` (zgadnij piosenkę po n wersach), `@ranking` |
 | **szymon** | `&` | „Aha.” na spamie co ~33. wiadomość |
 | **wanda** | `%` | losowy płyn, lista płynów zarządzana komendami |
 | **myxococcus** | `!` | gry: status serwera Minecraft w nazwach kanałów, `!gracze`, czat Discord ↔ gra (przez API Crafty) |
@@ -48,6 +48,12 @@ venv/bin/ruff check . && venv/bin/pytest
 
 Zasady: Lic 3 lata (emoji zwierzę), Mgr 2 lata (roślina), emoji wraca najwcześniej po 6 latach, rok = rok
 rozpoczęcia studiów. Absolwent dostaje rolę `absolwent` po każdym zakończonym etapie.
+
+## Pytania z materiałów (szymon, wanda; na razie tylko w `test`)
+
+`pytanie` odpowiada wyłącznie z plików i zawsze z cytatem (Claude API, `ANTHROPIC_API_KEY`), `szukaj` działa bez API.
+Materiały dodaje `scripts/dodaj_material.sh <bot> plik.pdf`; leżą na wolumenie bota, nigdy w repo (jest publiczne).
+Limity dzienne: sekcja `materialy` w `config.yaml`.
 
 ## Wdrożenie
 

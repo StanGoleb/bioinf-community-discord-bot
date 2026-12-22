@@ -1,5 +1,17 @@
 # kubectl apply -f deploy/k8s/bambi.yaml
 # Secret: bambi-secret with DISCORD_TOKEN (old keys BOT_PREFIX/BOT_NAME/... are no longer read).
+apiVersion: v1
+kind: PersistentVolumeClaim   # quiz points
+metadata:
+  name: bambi-data
+  namespace: discord-bots
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,15 +32,20 @@ spec:
       labels: {app: bambi}
     spec:
       imagePullSecrets: [{name: ghcr-secret}]
+      securityContext: {fsGroup: 1000}
       containers:
         - name: bambi
           image: ghcr.io/stangoleb/bioinf-community-discord-bot-bambi:latest
           imagePullPolicy: Always
           env:
             - {name: ENV, value: prod}
-            - {name: DATA_DIR, value: /tmp/data}
           envFrom:
             - secretRef: {name: bambi-secret}
+          volumeMounts:
+            - {name: data, mountPath: /data}
           resources:
             requests: {cpu: 10m, memory: 64Mi}
             limits: {memory: 256Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: bambi-data}

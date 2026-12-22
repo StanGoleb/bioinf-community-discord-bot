@@ -4,6 +4,7 @@ prefix: "@"
 activity: {type: listening, name: "BFF - bambi, Young Leosia, PG$, @atutowy"}
 cogs:
   - bots.bambi.cogs.wers
+  - bots.bambi.cogs.quiz
 
 admins: [348542148679041024]
 permissions:
