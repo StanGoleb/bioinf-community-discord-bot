@@ -6,6 +6,7 @@ plan automatically, but only once the first plan was approved by hand (setting `
 """
 
 import io
+import itertools
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -312,8 +313,7 @@ class Roczniki(commands.Cog):
     async def sync_onboarding(self):
         cfg, acad, guild = self.bot.config["onboarding"], self.acad(), self.guild
         current = await self.bot.http.request(Route("GET", "/guilds/{guild_id}/onboarding", guild_id=guild.id))
-        old_prompt = (current.get("prompts") or [{}])[0]
-        old_ids = {o["title"]: o["id"] for o in old_prompt.get("options", [])}
+        old_prompts = current.get("prompts") or []
         snowflake = discord.utils.time_snowflake(discord.utils.utcnow())
         member, bibs = await self.ensure_access_role("member"), await self.ensure_access_role("bibs")
 
@@ -327,22 +327,35 @@ class Roczniki(commands.Cog):
             options.append({"emoji_name": co["emoji"], "title": c.option_title(year, stage),
                             "description": c.describe(year, stage, acad),
                             "role_ids": [co["role_id"], member.id, bibs.id], "channel_ids": []})
-        for extra in cfg.get("extra_options") or []:
-            roles = [(await self.ensure_access_role(k)).id for k in extra.get("roles") or []]
-            options.append({"emoji_name": extra["emoji"], "title": extra["title"],
-                            "description": extra.get("description", ""), "role_ids": roles,
-                            "channel_ids": extra.get("channels") or []})
-        for i, o in enumerate(options):
-            o["id"] = old_ids.get(o["title"]) or str(snowflake + i + 1)
+        options += [await self.onboarding_option(o) for o in cfg.get("extra_options") or []]
+
+        # the first prompt is always "who are you"; extra ones are matched by title, so people keep their answers
+        main = {"title": cfg.get("title", "Kim jesteś?"), "single_select": True, "required": True, "options": options}
+        prompts = [(main, old_prompts[0] if old_prompts else {})]
+        for q in cfg.get("extra_prompts") or []:
+            prompt = {"title": q["title"], "single_select": q.get("single_select", True), "required": q.get("required", False),
+                      "options": [await self.onboarding_option(o) for o in q["options"]]}
+            prompts.append((prompt, next((p for p in old_prompts[1:] if p["title"] == q["title"]), {})))
+        ids = itertools.count(snowflake)
+        for prompt, old in prompts:
+            prompt.update(id=old.get("id") or str(next(ids)), type=0, in_onboarding=True)
+            old_ids = {o["title"]: o["id"] for o in old.get("options", [])}
+            for o in prompt["options"]:
+                o["id"] = old_ids.get(o["title"]) or str(next(ids))
 
         payload = {
-            "prompts": [{"id": old_prompt.get("id") or str(snowflake), "type": 0, "title": cfg.get("title", "Kim jesteś?"),
-                         "single_select": True, "required": True, "in_onboarding": True, "options": options}],
+            "prompts": [prompt for prompt, _ in prompts],
             "default_channel_ids": [str(i) for i in cfg.get("default_channels") or []],
             "enabled": True, "mode": 0,
         }
         await self.bot.http.request(Route("PUT", "/guilds/{guild_id}/onboarding", guild_id=guild.id),
                                     json=payload, reason="roczniki: sync onboardingu")
+
+    async def onboarding_option(self, spec):
+        """Config option {emoji, title, description, roles: [role keys], channels: [ids]} in Discord's format."""
+        return {"emoji_name": spec["emoji"], "title": spec["title"], "description": spec.get("description", ""),
+                "role_ids": [(await self.ensure_access_role(k)).id for k in spec.get("roles") or []],
+                "channel_ids": spec.get("channels") or []}
 
     # ---------- one-time channel access migration ----------
 

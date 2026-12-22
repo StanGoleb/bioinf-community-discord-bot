@@ -25,6 +25,7 @@ roles:                           # role dostępowe: id albo nazwa (brakujące bo
   absolwent: {name: absolwent}
   student_uw: {name: student-UW}
   opiekun: {name: opiekun-projektu}
+  knb: {name: KNB}                 # członek koła; niezależne od pochodzenia (BIBS, student-UW...)
 
 board:                           # $zarzad: rola zarządu, weterani, sala tronowa z archiwum kadencji
   role: {name: Zarząd}
@@ -35,6 +36,10 @@ board:                           # $zarzad: rola zarządu, weterani, sala tronow
 
 onboarding:
   title: Kim jesteś?
+  extra_prompts:                 # kolejne pytania; pominięcie = nie
+    - title: Jesteś członkiem KNB?
+      options:
+        - {emoji: "🧬", title: "Tak, jestem w KNB", description: "Jeśli nie, pomiń to pytanie", roles: [knb]}
   extra_options:
     - {emoji: "🏛️", title: Student UW (poza BIBS), description: "Studiujesz na UW, ale nie na BIBS", roles: [student_uw, member]}
     - {emoji: "🔬", title: Opiekun / supervisor projektu, description: Prowadzisz lub wspierasz projekt koła, roles: [opiekun, member]}
