@@ -1,0 +1,12 @@
+[Unit]
+Description=Bot
+After=multi-user.target
+[Service]
+WorkingDirectory=/home/lamserver/scripts/mc_chat
+User=lamserver
+ExecStart=/usr/bin/python3 /home/lamserver/scripts/mc_chat/mc_chat.py
+Type=idle
+Restart=always
+RestartSec=15
+[Install]
+WantedBy=multi-user.target 

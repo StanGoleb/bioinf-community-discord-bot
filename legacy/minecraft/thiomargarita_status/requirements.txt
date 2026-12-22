@@ -1,0 +1,4 @@
+discord.py==1.7.3
+mcrcon==0.7.0
+numpy==1.23.1
+python-dotenv==0.20.0
