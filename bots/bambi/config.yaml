@@ -12,6 +12,8 @@ permissions:
 environments:
   prod:
     guild_id: 1042518403916775574
+    channels:
+      spam: 1043226081790017626
   test:
     guild_id: 1003630143383801936
     channels:
