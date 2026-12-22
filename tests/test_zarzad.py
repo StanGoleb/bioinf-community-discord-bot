@@ -1,7 +1,7 @@
 from datetime import date
 
 from bots.bdellovibrio.cogs.roczniki import CHANNEL_RW
-from bots.bdellovibrio.cogs.zarzad import archive_name, archive_overwrites, board_diff, prezes_position, term_name
+from bots.bdellovibrio.cogs.zarzad import archive_name, archive_overwrites, board_diff, place_above, term_name
 
 
 class M:
@@ -37,12 +37,7 @@ def test_archive_overwrites_drop_board_role_keep_rest():
     assert board not in new and new[everyone] == "hidden" and new[bot] == "rw" and new[a] is CHANNEL_RW
 
 
-class R:
-    def __init__(self, position):
-        self.position = position
-
-
-def test_prezes_position_above_members_highest_role_below_bot():
-    prezes = R(3)
-    assert prezes_position([R(0), R(22), R(16), prezes], prezes, top=34) == 23
-    assert prezes_position([R(0), R(40)], prezes, top=34) == 33
+def test_place_above():
+    assert place_above([1, 2, 3, 4], 1, 3) == [2, 3, 1, 4]
+    assert place_above([1, 2, 3, 4], 4, 1) == [1, 4, 2, 3]
+    assert place_above([1, 2, 3], 3, 2) == [1, 2, 3]

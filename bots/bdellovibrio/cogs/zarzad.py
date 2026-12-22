@@ -27,10 +27,11 @@ def board_diff(old, new):
     return sorted(set(old) - set(new), key=key), sorted(set(new) - set(old), key=key)
 
 
-def prezes_position(member_roles, prezes, top):
-    """Just above the member's highest other role, so the Prezes colour shows; never at or above the bot's top role."""
-    others = [r.position for r in member_roles if r != prezes]
-    return min(max(others, default=0) + 1, top - 1)
+def place_above(order, role_id, anchor_id):
+    """Role ids from lowest to highest, with role_id moved to just above anchor_id."""
+    new = [i for i in order if i != role_id]
+    new.insert(new.index(anchor_id) + 1, role_id)
+    return new
 
 
 def archive_name(base, today):
@@ -232,6 +233,9 @@ class Zarzad(commands.Cog):
         if not role or role not in member.roles:
             actions.append(Action(f"**{member.display_name}**: nadaj {spec['name']} (rola nad najwyższą rolą tej osoby, "
                                   "żeby było widać kolor)", lambda: self.give_prezes(member)))
+        elif member.top_role < self.guild.me.top_role and member.colour != role.colour:
+            actions.append(Action(f"**{member.display_name}**: przesuń {spec['name']} nad najwyższą rolę tej osoby (kolor)",
+                                  lambda: self.raise_above_roles_of(member, role)))
         return actions
 
     async def drop_prezes(self, member):
@@ -240,9 +244,21 @@ class Zarzad(commands.Cog):
     async def give_prezes(self, member):
         role = await self.ensure_role("prezes_role")
         await member.add_roles(role, reason="zarząd: prezes")
-        pos = prezes_position(member.roles, role, self.guild.me.top_role.position)
-        if role.position != pos:
-            await role.edit(position=pos, reason="zarząd: kolor prezesa widoczny")
+        await self.raise_above_roles_of(member, role)
+
+    async def raise_above_roles_of(self, member, role):
+        """Put the role just above the member's other roles, so its colour shows. Uses fresh positions: right after
+        create_role the cached ones are stale, and Role.edit(position=...) then silently drops the role."""
+        fresh = sorted(r for r in await self.guild.fetch_roles() if not r.is_default())
+        top = next(r for r in fresh if r.id == self.guild.me.top_role.id)
+        held = {r.id for r in member.roles}
+        below = [r for r in fresh if r < top and r != role]
+        anchor = below[-1] if any(r.id in held and r > top for r in fresh) else max(r for r in below if r.id in held)
+        order = place_above([r.id for r in fresh], role.id, anchor.id)
+        now = {r.id: r for r in fresh}
+        moved = {now[i]: pos for pos, i in enumerate(order, 1) if now[i].position != pos}
+        if moved:
+            await self.guild.edit_role_positions(moved, reason="zarząd: kolor prezesa widoczny")
 
     async def add_veteran(self, member):
         await member.add_roles(await self.ensure_role("veteran_role"), reason="zarząd: weteran")
